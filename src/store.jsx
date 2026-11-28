@@ -1,0 +1,44 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { listProducts, money, WA } from './lib/data';
+
+const Ctx = createContext(null);
+export const useStore = () => useContext(Ctx);
+
+export function StoreProvider({ children }) {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('dsc_cart') || '{}'); } catch { return {}; } });
+
+  const refresh = useCallback(async () => {
+    try { setProducts(await listProducts()); } catch (e) { console.error(e); }
+    setLoading(false);
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { localStorage.setItem('dsc_cart', JSON.stringify(cart)); }, [cart]);
+
+  // remove anything that was deleted or went out of stock
+  useEffect(() => {
+    if (loading) return;
+    setCart(c => {
+      const n = {};
+      for (const [id, q] of Object.entries(c)) { const p = products.find(x => String(x.id) === id); if (p && p.in_stock) n[id] = q; }
+      return Object.keys(n).length === Object.keys(c).length ? c : n;
+    });
+  }, [products, loading]);
+
+  const add = p => { setCart(c => ({ ...c, [p.id]: (c[p.id] || 0) + 1 })); setOpen(true); };
+  const setQty = (id, q) => setCart(c => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 99); return n; });
+  const lines = Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => String(x.id) === id), qty })).filter(l => l.p);
+  const count = lines.reduce((s, l) => s + l.qty, 0);
+  const total = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
+
+  const checkout = (name, notes) => {
+    const text = ['Hello DSC Modification, I would like to order:', '',
+      ...lines.map((l, i) => `${i + 1}. ${l.p.name} x${l.qty} - ${money(l.p.price * l.qty)}`),
+      '', `Total: ${money(total)}`, '', `Name: ${name || '-'}`, `Delivery address / notes: ${notes || '-'}`].join('\n');
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  };
+
+  return <Ctx.Provider value={{ products, loading, refresh, cart, lines, count, total, add, setQty, open, setOpen, checkout }}>{children}</Ctx.Provider>;
+}

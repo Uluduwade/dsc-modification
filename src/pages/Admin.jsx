@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useState } from 'react';
+import { auth, CATEGORIES, listProducts, money, removeProduct, saveProduct, setStock } from '../lib/data';
+import { hasSupabase } from '../lib/supabase';
+import { useStore } from '../store.jsx';
+
+const blank = { name: '', category: 'Exhausts', price: '', description: '', in_stock: true, image_url: '' };
+
+export default function Admin() {
+  const [session, setSession] = useState(undefined);
+  const check = useCallback(async () => setSession(await auth.session()), []);
+  useEffect(() => { check(); }, [check]);
+  if (session === undefined) return <section className="block"><div className="wrap muted">Loading...</div></section>;
+  return (
+    <section className="block">
+      <div className="wrap">
+        {!hasSupabase && <p className="notice">Demo mode: no database is connected, so changes are saved only in this browser. See the README to go live.</p>}
+        {!session ? <Login onDone={check} /> : !session.owner ? <Denied onOut={check} /> : <Dashboard session={session} onOut={check} />}
+      </div>
+    </section>
+  );
+}
+
+function Login({ onDone }) {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const submit = async e => {
+    e.preventDefault(); setErr('');
+    try { await (mode === 'login' ? auth.signIn(email, pw) : auth.signUp(email, pw)); onDone(); } catch (x) { setErr(x.message); }
+  };
+  return (
+    <form className="panel auth" onSubmit={submit}>
+      <h1 className="page-title sm">{mode === 'login' ? 'Owner login' : 'Create owner account'}</h1>
+      {mode === 'signup' && <p className="muted small-note">The first account created becomes the shop owner. Choose a strong password.</p>}
+      <label htmlFor="e">Email</label><input id="e" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+      <label htmlFor="p">Password (8+ characters)</label><input id="p" type="password" required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={pw} onChange={e => setPw(e.target.value)} />
+      {err && <p className="err" role="alert">{err}</p>}
+      <button className="btn full" style={{ marginTop: '1rem' }}>{mode === 'login' ? 'Log in' : 'Create account'}</button>
+      <button type="button" className="text-link plain" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setErr(''); }}>
+        {mode === 'login' ? 'First time here? Create the owner account' : 'Already have an account? Log in'}
+      </button>
+    </form>
+  );
+}
+
+function Denied({ onOut }) {
+  return (
+    <div className="panel auth">
+      <h1 className="page-title sm">No access</h1>
+      <p className="muted">This account isn't the shop owner, so it can't manage products.</p>
+      <button className="btn ghost" onClick={async () => { await auth.signOut(); onOut(); }}>Log out</button>
+    </div>
+  );
+}
+
+function Dashboard({ session, onOut }) {
+  const { refresh } = useStore();
+  const [items, setItems] = useState([]);
+  const [editing, setEditing] = useState(null);
+  const [toast, setToast] = useState('');
+  const load = useCallback(async () => { setItems(await listProducts()); refresh(); }, [refresh]);
+  useEffect(() => { load(); }, [load]);
+  const say = t => { setToast(t); setTimeout(() => setToast(''), 2200); };
+  const act = async (fn, msg) => { try { await fn(); say(msg); await load(); } catch (e) { alert(e.message); } };
+
+  return (
+    <>
+      <div className="head-row">
+        <div><h1 className="page-title sm">Manage products</h1><p className="muted small-note">Logged in as {session.email}</p></div>
+        <div className="row">
+          <button className="btn" onClick={() => setEditing({ ...blank })}>Add product</button>
+          <button className="btn ghost" onClick={async () => { await auth.signOut(); onOut(); }}>Log out</button>
+        </div>
+      </div>
+
+      {editing && <ProductForm initial={editing} onCancel={() => setEditing(null)} onSaved={async () => { setEditing(null); say('Product saved'); await load(); }} />}
+
+      {items.length === 0 ? <p className="muted">No products yet. Select Add product to create the first one.</p> : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Image</th><th>Product</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              {items.map(p => (
+                <tr key={p.id}>
+                  <td>{p.image_url ? <img src={p.image_url} alt="" /> : <div className="thumb" />}</td>
+                  <td><strong>{p.name}</strong><span className="muted block">{p.category}</span></td>
+                  <td>{money(p.price)}</td>
+                  <td><span className={'pill ' + (p.in_stock ? 'in' : 'out')}>{p.in_stock ? 'In stock' : 'Out of stock'}</span></td>
+                  <td><div className="row tight">
+                    <button className="sm-btn" onClick={() => act(() => setStock(p.id, !p.in_stock), 'Stock updated')}>{p.in_stock ? 'Mark out of stock' : 'Mark in stock'}</button>
+                    <button className="sm-btn" onClick={() => setEditing(p)}>Edit</button>
+                    <button className="sm-btn del" onClick={() => confirm(`Delete "${p.name}"? This cannot be undone.`) && act(() => removeProduct(p), 'Product deleted')}>Delete</button>
+                  </div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+}
+
+function ProductForm({ initial, onCancel, onSaved }) {
+  const [f, setF] = useState(initial);
+  const [file, setFile] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k, v) => setF(s => ({ ...s, [k]: v }));
+  const submit = async e => {
+    e.preventDefault(); setErr(''); setBusy(true);
+    try { await saveProduct(f, file); onSaved(); } catch (x) { setErr(x.message || 'Could not save.'); setBusy(false); }
+  };
+  return (
+    <form className="panel form" onSubmit={submit}>
+      <h3>{f.id ? 'Edit product' : 'Add product'}</h3>
+      <div className="formgrid">
+        <div><label htmlFor="f1">Name</label><input id="f1" required value={f.name} onChange={e => set('name', e.target.value)} /></div>
+        <div><label htmlFor="f2">Category</label><select id="f2" value={f.category} onChange={e => set('category', e.target.value)}>{CATEGORIES.map(c => <option key={c.name}>{c.name}</option>)}</select></div>
+        <div><label htmlFor="f3">Price (LKR)</label><input id="f3" type="number" min="0" step="0.01" required value={f.price} onChange={e => set('price', e.target.value)} /></div>
+        <div><label htmlFor="f4">Availability</label><select id="f4" value={f.in_stock ? '1' : '0'} onChange={e => set('in_stock', e.target.value === '1')}><option value="1">In stock</option><option value="0">Out of stock</option></select></div>
+      </div>
+      <label htmlFor="f5">Description</label><textarea id="f5" rows="3" value={f.description || ''} onChange={e => set('description', e.target.value)} />
+      <label htmlFor="f6">{f.image_url ? 'Replace photo (optional)' : 'Photo (optional)'}</label>
+      <input id="f6" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files[0] || null)} />
+      {err && <p className="err" role="alert">{err}</p>}
+      <div className="row" style={{ marginTop: '1rem' }}>
+        <button className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save product'}</button>
+        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
