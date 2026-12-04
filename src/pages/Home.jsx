@@ -7,11 +7,11 @@ import Icon from '../components/Icon.jsx';
 const ticker = ['Exhausts', 'Brakes', 'Suspension', 'Grips & Controls', 'Order on WhatsApp'];
 
 export default function Home() {
-  const { products, loading } = useStore();
+  const { products, categories, loading } = useStore();
   const nav = useNavigate();
   const latest = products.slice(0, 4);
   return (
-    <>
+    <div className="home-page">
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
@@ -34,7 +34,7 @@ export default function Home() {
         <div className="wrap">
           <h2>Shop by part</h2>
           <div className="cats">
-            {CATEGORIES.map(c => (
+            {(categories.length ? categories : CATEGORIES).map(c => (
               <button key={c.name} className="cat" onClick={() => nav('/shop?cat=' + encodeURIComponent(c.name))}>
                 <Icon name={c.name} /><h3>{c.name}</h3><p className="muted">{c.note}</p>
               </button>
@@ -67,6 +67,6 @@ export default function Home() {
           <a className="btn wa" href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">WhatsApp {PHONE}</a>
         </div>
       </section>
-    </>
+    </div>
   );
 }

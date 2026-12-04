@@ -11,9 +11,23 @@ create table if not exists products (
   created_at timestamptz default now()
 );
 create table if not exists owners (user_id uuid primary key references auth.users on delete cascade);
+create table if not exists categories (
+  id bigint generated always as identity primary key,
+  name text not null unique,
+  note text default '',
+  created_at timestamptz default now()
+);
+insert into categories (name, note) values
+  ('Exhausts', 'Slip-ons and full systems'),
+  ('Brakes', 'Discs, calipers and pads'),
+  ('Suspension', 'Shocks and fork upgrades'),
+  ('Grips & Controls', 'Grips, levers and bar ends'),
+  ('Other', 'Everything else for your build')
+on conflict (name) do nothing;
 
 alter table products enable row level security;
 alter table owners enable row level security;
+alter table categories enable row level security;
 
 create or replace function public.is_owner() returns boolean
 language sql security definer stable set search_path = public as
@@ -25,6 +39,10 @@ create policy "owner inserts products" on products for insert with check (public
 create policy "owner updates products" on products for update using (public.is_owner());
 create policy "owner deletes products" on products for delete using (public.is_owner());
 create policy "owner reads own row" on owners for select using (user_id = auth.uid());
+create policy "anyone reads categories" on categories for select using (true);
+create policy "owner inserts categories" on categories for insert with check (public.is_owner());
+create policy "owner updates categories" on categories for update using (public.is_owner());
+create policy "owner deletes categories" on categories for delete using (public.is_owner());
 
 -- The first account created becomes the owner. Nobody who signs up later gets access.
 create or replace function public.claim_first_owner() returns trigger

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { auth, CATEGORIES, listProducts, money, removeProduct, saveProduct, setStock } from '../lib/data';
+import { auth, CATEGORIES, listCategories, listProducts, money, removeCategory, removeProduct, saveCategory, saveProduct, setStock } from '../lib/data';
 import { hasSupabase } from '../lib/supabase';
 import { useStore } from '../store.jsx';
 
@@ -57,9 +57,10 @@ function Denied({ onOut }) {
 function Dashboard({ session, onOut }) {
   const { refresh } = useStore();
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState('');
-  const load = useCallback(async () => { setItems(await listProducts()); refresh(); }, [refresh]);
+  const load = useCallback(async () => { const [nextItems, nextCategories] = await Promise.all([listProducts(), listCategories()]); setItems(nextItems); setCategories(nextCategories); refresh(); }, [refresh]);
   useEffect(() => { load(); }, [load]);
   const say = t => { setToast(t); setTimeout(() => setToast(''), 2200); };
   const act = async (fn, msg) => { try { await fn(); say(msg); await load(); } catch (e) { alert(e.message); } };
@@ -69,12 +70,14 @@ function Dashboard({ session, onOut }) {
       <div className="head-row">
         <div><h1 className="page-title sm">Manage products</h1><p className="muted small-note">Logged in as {session.email}</p></div>
         <div className="row">
-          <button className="btn" onClick={() => setEditing({ ...blank })}>Add product</button>
+          <button className="btn" onClick={() => setEditing({ ...blank, category: categories[0]?.name || blank.category })}>Add product</button>
           <button className="btn ghost" onClick={async () => { await auth.signOut(); onOut(); }}>Log out</button>
         </div>
       </div>
 
-      {editing && <ProductForm initial={editing} onCancel={() => setEditing(null)} onSaved={async () => { setEditing(null); say('Product saved'); await load(); }} />}
+      {editing && <ProductForm initial={editing} categories={categories} onCancel={() => setEditing(null)} onSaved={async () => { setEditing(null); say('Product saved'); await load(); }} />}
+
+      <CategoryManager categories={categories} onChanged={load} onMessage={say} />
 
       {items.length === 0 ? <p className="muted">No products yet. Select Add product to create the first one.</p> : (
         <div className="table-wrap">
@@ -103,7 +106,28 @@ function Dashboard({ session, onOut }) {
   );
 }
 
-function ProductForm({ initial, onCancel, onSaved }) {
+function CategoryManager({ categories, onChanged, onMessage }) {
+  const [editing, setEditing] = useState(null);
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const submit = async e => {
+    e.preventDefault();
+    try { await saveCategory({ id: editing?.id, name, note }); setEditing(null); setName(''); setNote(''); onMessage('Category saved'); await onChanged(); } catch (x) { alert(x.message); }
+  };
+  const edit = category => { setEditing(category); setName(category.name); setNote(category.note || ''); };
+  return <div className="panel category-panel">
+    <div className="head-row"><div><h2 className="page-title sm">Manage categories</h2><p className="muted small-note">Categories appear in the shop filters and product form.</p></div></div>
+    <form className="row category-form" onSubmit={submit}>
+      <input aria-label="Category name" placeholder="Category name" required value={name} onChange={e => setName(e.target.value)} />
+      <input aria-label="Category note" placeholder="Short description (optional)" value={note} onChange={e => setNote(e.target.value)} />
+      <button className="btn">{editing ? 'Save category' : 'Add category'}</button>
+      {editing && <button type="button" className="btn ghost" onClick={() => { setEditing(null); setName(''); setNote(''); }}>Cancel</button>}
+    </form>
+    <div className="category-list">{categories.map(c => <div className="category-row" key={c.id}><span><strong>{c.name}</strong>{c.note && <span className="muted block">{c.note}</span>}</span><span className="row tight"><button className="sm-btn" onClick={() => edit(c)}>Edit</button><button className="sm-btn del" onClick={() => confirm(`Delete "${c.name}"?`) && removeCategory(c).then(() => { onMessage('Category deleted'); onChanged(); }).catch(x => alert(x.message))}>Delete</button></span></div>)}</div>
+  </div>;
+}
+
+function ProductForm({ initial, categories, onCancel, onSaved }) {
   const [f, setF] = useState(initial);
   const [file, setFile] = useState(null);
   const [err, setErr] = useState('');
@@ -118,7 +142,7 @@ function ProductForm({ initial, onCancel, onSaved }) {
       <h3>{f.id ? 'Edit product' : 'Add product'}</h3>
       <div className="formgrid">
         <div><label htmlFor="f1">Name</label><input id="f1" required value={f.name} onChange={e => set('name', e.target.value)} /></div>
-        <div><label htmlFor="f2">Category</label><select id="f2" value={f.category} onChange={e => set('category', e.target.value)}>{CATEGORIES.map(c => <option key={c.name}>{c.name}</option>)}</select></div>
+        <div><label htmlFor="f2">Category</label><select id="f2" value={f.category} onChange={e => set('category', e.target.value)}>{(categories.length ? categories : CATEGORIES).map(c => <option key={c.name}>{c.name}</option>)}</select></div>
         <div><label htmlFor="f3">Price (LKR)</label><input id="f3" type="number" min="0" step="0.01" required value={f.price} onChange={e => set('price', e.target.value)} /></div>
         <div><label htmlFor="f4">Availability</label><select id="f4" value={f.in_stock ? '1' : '0'} onChange={e => set('in_stock', e.target.value === '1')}><option value="1">In stock</option><option value="0">Out of stock</option></select></div>
       </div>
