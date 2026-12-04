@@ -60,7 +60,14 @@ function Dashboard({ session, onOut }) {
   const [categories, setCategories] = useState([]);
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState('');
-  const load = useCallback(async () => { const [nextItems, nextCategories] = await Promise.all([listProducts(), listCategories()]); setItems(nextItems); setCategories(nextCategories); refresh(); }, [refresh]);
+  const load = useCallback(async () => {
+    const [productsResult, categoriesResult] = await Promise.allSettled([listProducts(), listCategories()]);
+    if (productsResult.status === 'fulfilled') setItems(productsResult.value);
+    else throw productsResult.reason;
+    setCategories(categoriesResult.status === 'fulfilled' ? categoriesResult.value : CATEGORIES);
+    if (categoriesResult.status === 'rejected') console.error('Could not load categories; using defaults:', categoriesResult.reason);
+    await refresh();
+  }, [refresh]);
   useEffect(() => { load(); }, [load]);
   const say = t => { setToast(t); setTimeout(() => setToast(''), 2200); };
   const act = async (fn, msg) => { try { await fn(); say(msg); await load(); } catch (e) { alert(e.message); } };

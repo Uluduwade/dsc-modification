@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { listCategories, listProducts, money, WA } from './lib/data';
+import { CATEGORIES, listCategories, listProducts, money, WA } from './lib/data';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -12,11 +12,14 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('dsc_cart') || '{}'); } catch { return {}; } });
 
   const refresh = useCallback(async () => {
-    try {
-      const [nextProducts, nextCategories] = await Promise.all([listProducts(), listCategories()]);
-      setProducts(nextProducts);
-      setCategories(nextCategories);
-    } catch (e) { console.error(e); }
+    const [productsResult, categoriesResult] = await Promise.allSettled([listProducts(), listCategories()]);
+    if (productsResult.status === 'fulfilled') setProducts(productsResult.value);
+    else console.error('Could not load products:', productsResult.reason);
+    if (categoriesResult.status === 'fulfilled') setCategories(categoriesResult.value);
+    else {
+      console.error('Could not load categories; using default categories:', categoriesResult.reason);
+      setCategories(CATEGORIES);
+    }
     setLoading(false);
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
