@@ -11,6 +11,12 @@ create table if not exists products (
   created_at timestamptz default now()
 );
 create table if not exists owners (user_id uuid primary key references auth.users on delete cascade);
+create table if not exists login_attempts (
+  email text primary key,
+  failed_attempts integer not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
 create table if not exists categories (
   id bigint generated always as identity primary key,
   name text not null unique,
@@ -27,6 +33,7 @@ on conflict (name) do nothing;
 
 alter table products enable row level security;
 alter table owners enable row level security;
+alter table login_attempts enable row level security;
 alter table categories enable row level security;
 
 create or replace function public.is_owner() returns boolean
@@ -44,7 +51,62 @@ create policy "owner inserts categories" on categories for insert with check (pu
 create policy "owner updates categories" on categories for update using (public.is_owner());
 create policy "owner deletes categories" on categories for delete using (public.is_owner());
 
--- The first account created becomes the owner. Nobody who signs up later gets access.
+-- Server-side login lockout. The client cannot clear this before authentication.
+create or replace function public.check_login_allowed(p_email text)
+returns jsonb language plpgsql security definer set search_path = public as
+$$
+declare attempt record;
+begin
+  select * into attempt from login_attempts where email = lower(trim(p_email));
+  if attempt.locked_until is not null and attempt.locked_until > now() then
+    return jsonb_build_object('allowed', false, 'locked_until', attempt.locked_until);
+  end if;
+  return jsonb_build_object('allowed', true);
+end
+$$;
+
+create or replace function public.record_login_failure(p_email text)
+returns jsonb language plpgsql security definer set search_path = public as
+$$
+declare attempt record;
+declare next_failures integer;
+declare next_lock timestamptz;
+begin
+  insert into login_attempts (email, failed_attempts, updated_at)
+    values (lower(trim(p_email)), 1, now())
+    on conflict (email) do update set failed_attempts = login_attempts.failed_attempts + 1,
+      updated_at = now(), locked_until = null;
+  select * into attempt from login_attempts where email = lower(trim(p_email));
+  next_failures := attempt.failed_attempts;
+  if next_failures > 6 then
+    next_lock := now() + interval '15 minutes';
+    update login_attempts set locked_until = next_lock where email = lower(trim(p_email));
+  end if;
+  return jsonb_build_object('failed_attempts', next_failures, 'locked_until', next_lock);
+end
+$$;
+
+create or replace function public.clear_login_failures()
+returns void language plpgsql security definer set search_path = public as
+$$ begin
+  delete from login_attempts where email = lower(trim(auth.jwt() ->> 'email'));
+end $$;
+revoke all on table login_attempts from anon, authenticated;
+grant execute on function public.check_login_allowed(text) to anon, authenticated;
+grant execute on function public.record_login_failure(text) to anon, authenticated;
+grant execute on function public.clear_login_failures() to authenticated;
+
+-- Limit account creation before the auth row is inserted.
+create or replace function public.enforce_account_limit() returns trigger
+language plpgsql security definer set search_path = public as
+$$ begin
+  perform pg_advisory_xact_lock(74120520);
+  if (select count(*) from auth.users) >= 20 then
+    raise exception 'The maximum of 20 accounts has been reached.' using errcode = 'check_violation';
+  end if;
+  return new;
+end $$;
+
 create or replace function public.claim_first_owner() returns trigger
 language plpgsql security definer set search_path = public as
 $$ begin
@@ -52,7 +114,11 @@ $$ begin
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
+drop trigger if exists before_auth_user_created_limit on auth.users;
+drop trigger if exists after_auth_user_created_owner on auth.users;
+create trigger before_auth_user_created_limit before insert on auth.users
+  for each row execute function public.enforce_account_limit();
+create trigger after_auth_user_created_owner after insert on auth.users
   for each row execute function public.claim_first_owner();
 
 -- Product photo storage

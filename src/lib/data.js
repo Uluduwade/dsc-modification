@@ -1,7 +1,7 @@
 import { supabase, hasSupabase } from './supabase';
 
-export const WA = '94724233665';
-export const PHONE = '+94 72 423 3665';
+export const WA = '94771889439';
+export const PHONE = '+94 77 188 9439';
 export const CATEGORIES = [
   { name: 'Exhausts', note: 'Slip-ons and full systems' },
   { name: 'Brakes', note: 'Discs, calipers and pads' },
@@ -10,6 +10,60 @@ export const CATEGORIES = [
   { name: 'Other', note: 'Everything else for your build' }
 ];
 export const money = n => 'LKR ' + Number(n).toLocaleString('en-LK');
+
+const LOGIN_SECURITY_KEY = 'dsc_login_security';
+const MAX_LOGIN_FAILURES = 6;
+const LOCKOUT_MS = 15 * 60 * 1000;
+
+function readLoginSecurity() {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOGIN_SECURITY_KEY) || '{}');
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLoginSecurity(value) {
+  localStorage.setItem(LOGIN_SECURITY_KEY, JSON.stringify(value));
+}
+
+function loginKey(email) {
+  return email.trim().toLowerCase();
+}
+
+function loginLock(email) {
+  const state = readLoginSecurity()[loginKey(email)];
+  if (!state) return null;
+  if (state.lockedUntil && state.lockedUntil > Date.now()) return state;
+  if (state.lockedUntil) {
+    const all = readLoginSecurity();
+    delete all[loginKey(email)];
+    writeLoginSecurity(all);
+  }
+  return null;
+}
+
+function recordLoginFailure(email) {
+  const key = loginKey(email);
+  const all = readLoginSecurity();
+  const previous = all[key] || { failures: 0 };
+  const failures = previous.failures + 1;
+  all[key] = { failures, lockedUntil: failures > MAX_LOGIN_FAILURES ? Date.now() + LOCKOUT_MS : 0 };
+  writeLoginSecurity(all);
+  return all[key];
+}
+
+function clearLoginFailures(email) {
+  const all = readLoginSecurity();
+  delete all[loginKey(email)];
+  writeLoginSecurity(all);
+}
+
+function lockoutMessage(lock) {
+  const minutes = Math.max(1, Math.ceil((lock.lockedUntil - Date.now()) / 60000));
+  return `Too many failed login attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
+}
 
 // ---------- demo mode (no Supabase keys): data stays in this browser ----------
 const KEY = 'dsc_demo_products';
@@ -106,15 +160,46 @@ export const auth = {
     return { email: data.session.user.email, owner: Boolean(row) };
   },
   async signIn(email, password) {
-    if (!hasSupabase) return localStorage.setItem('dsc_demo_admin', '1');
+    const lock = loginLock(email);
+    if (lock) throw new Error(lockoutMessage(lock));
+    if (hasSupabase) {
+      const { data, error } = await supabase.rpc('check_login_allowed', { p_email: loginKey(email) });
+      if (error) throw new Error('Login security is not configured. Run the latest supabase.sql migration.');
+      if (!data?.allowed) throw new Error(lockoutMessage({ lockedUntil: new Date(data.locked_until).getTime() }));
+    }
+    if (!hasSupabase) {
+      if (password !== 'password123') {
+        const result = recordLoginFailure(email);
+        if (result.lockedUntil) throw new Error(lockoutMessage(result));
+        throw new Error(`Wrong email or password. ${MAX_LOGIN_FAILURES + 1 - result.failures} attempt${MAX_LOGIN_FAILURES + 1 - result.failures === 1 ? '' : 's'} remaining.`);
+      }
+      clearLoginFailures(email);
+      return localStorage.setItem('dsc_demo_admin', '1');
+    }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error('Wrong email or password.');
+    if (error) {
+      const { data: failure, error: failureError } = await supabase.rpc('record_login_failure', { p_email: loginKey(email) });
+      if (failureError) throw new Error('Login security is not configured. Run the latest supabase.sql migration.');
+      const result = recordLoginFailure(email);
+      if (failure?.locked_until || result.lockedUntil) {
+        throw new Error(lockoutMessage({ lockedUntil: failure?.locked_until ? new Date(failure.locked_until).getTime() : result.lockedUntil }));
+      }
+      const failures = failure?.failed_attempts || result.failures;
+      throw new Error(`Wrong email or password. ${MAX_LOGIN_FAILURES + 1 - failures} attempt${MAX_LOGIN_FAILURES + 1 - failures === 1 ? '' : 's'} remaining.`);
+    }
+    await supabase.rpc('clear_login_failures');
+    clearLoginFailures(email);
   },
   async signUp(email, password) {
     if (!hasSupabase) return localStorage.setItem('dsc_demo_admin', '1');
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/admin` }
+    });
     if (error) throw new Error(error.message);
-    if (!data.session) throw new Error('Check your email to confirm your account, then log in.');
+    if (data.user && !data.session) return { needsConfirmation: true };
+    return { needsConfirmation: false };
   },
   async signOut() { hasSupabase ? await supabase.auth.signOut() : localStorage.removeItem('dsc_demo_admin'); }
 };

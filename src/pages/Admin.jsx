@@ -25,20 +25,36 @@ function Login({ onDone }) {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
+  const [notice, setNotice] = useState('');
   const submit = async e => {
-    e.preventDefault(); setErr('');
-    try { await (mode === 'login' ? auth.signIn(email, pw) : auth.signUp(email, pw)); onDone(); } catch (x) { setErr(x.message); }
+    e.preventDefault(); setErr(''); setNotice('');
+    try {
+      if (mode === 'login') {
+        await auth.signIn(email, pw);
+        onDone();
+      } else {
+        const result = await auth.signUp(email, pw);
+        if (result?.needsConfirmation) {
+          setNotice('Account created. Check your email and confirm it before logging in.');
+          setMode('login');
+          setPw('');
+        } else {
+          onDone();
+        }
+      }
+    } catch (x) { setErr(x.message); }
   };
   return (
     <form className="panel auth" onSubmit={submit}>
-      <h1 className="page-title sm">{mode === 'login' ? 'Owner login' : 'Create owner account'}</h1>
-      {mode === 'signup' && <p className="muted small-note">The first account created becomes the shop owner. Choose a strong password.</p>}
+      <h1 className="page-title sm">{mode === 'login' ? 'Account login' : 'Create account'}</h1>
+      {mode === 'signup' && <p className="muted small-note">Use a strong password. You must confirm your email before logging in.</p>}
       <label htmlFor="e">Email</label><input id="e" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
       <label htmlFor="p">Password (8+ characters)</label><input id="p" type="password" required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={pw} onChange={e => setPw(e.target.value)} />
+      {notice && <p className="notice" role="status">{notice}</p>}
       {err && <p className="err" role="alert">{err}</p>}
       <button className="btn full" style={{ marginTop: '1rem' }}>{mode === 'login' ? 'Log in' : 'Create account'}</button>
       <button type="button" className="text-link plain" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setErr(''); }}>
-        {mode === 'login' ? 'First time here? Create the owner account' : 'Already have an account? Log in'}
+        {mode === 'login' ? 'First time here? Create an account' : 'Already have an account? Log in'}
       </button>
     </form>
   );
