@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { CATEGORIES, listCategories, listProducts, money, WA } from './lib/data';
+import { auth } from './lib/data';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -10,6 +11,14 @@ export function StoreProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('dsc_cart') || '{}'); } catch { return {}; } });
+  const [session, setSession] = useState(undefined);
+
+  const refreshSession = useCallback(async () => setSession(await auth.session()), []);
+  useEffect(() => {
+    refreshSession();
+    window.addEventListener('dsc-auth-change', refreshSession);
+    return () => window.removeEventListener('dsc-auth-change', refreshSession);
+  }, [refreshSession]);
 
   const refresh = useCallback(async () => {
     const [productsResult, categoriesResult] = await Promise.allSettled([listProducts(), listCategories()]);
@@ -48,5 +57,5 @@ export function StoreProvider({ children }) {
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
 
-  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, total, add, setQty, open, setOpen, checkout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, total, add, setQty, open, setOpen, checkout, session, refreshSession }}>{children}</Ctx.Provider>;
 }

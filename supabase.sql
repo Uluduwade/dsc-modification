@@ -41,6 +41,19 @@ language sql security definer stable set search_path = public as
 $$ select exists (select 1 from owners where user_id = auth.uid()) $$;
 
 -- Everyone can view products. Only the owner can change them.
+drop policy if exists "anyone reads products" on products;
+drop policy if exists "owner inserts products" on products;
+drop policy if exists "owner updates products" on products;
+drop policy if exists "owner deletes products" on products;
+drop policy if exists "owner reads own row" on owners;
+drop policy if exists "anyone reads categories" on categories;
+drop policy if exists "owner inserts categories" on categories;
+drop policy if exists "owner updates categories" on categories;
+drop policy if exists "owner deletes categories" on categories;
+drop policy if exists "anyone reads images" on storage.objects;
+drop policy if exists "owner uploads images" on storage.objects;
+drop policy if exists "owner updates images" on storage.objects;
+drop policy if exists "owner deletes images" on storage.objects;
 create policy "anyone reads products" on products for select using (true);
 create policy "owner inserts products" on products for insert with check (public.is_owner());
 create policy "owner updates products" on products for update using (public.is_owner());
@@ -95,6 +108,30 @@ revoke all on table login_attempts from anon, authenticated;
 grant execute on function public.check_login_allowed(text) to anon, authenticated;
 grant execute on function public.record_login_failure(text) to anon, authenticated;
 grant execute on function public.clear_login_failures() to authenticated;
+
+-- Owner-only account management. auth.users is never exposed directly to clients.
+create or replace function public.list_accounts_for_owner()
+returns table (user_id uuid, email text, is_owner boolean)
+language sql security definer stable set search_path = public, auth as
+$$
+  select u.id, u.email, exists (select 1 from public.owners o where o.user_id = u.id)
+  from auth.users u
+  where public.is_owner()
+  order by u.created_at;
+$$;
+
+create or replace function public.promote_account_to_owner(p_user_id uuid)
+returns void language plpgsql security definer set search_path = public as
+$$ begin
+  if not public.is_owner() then raise exception 'Only an owner can promote accounts.'; end if;
+  if not exists (select 1 from auth.users where id = p_user_id) then
+    raise exception 'That account does not exist.';
+  end if;
+  insert into public.owners (user_id) values (p_user_id) on conflict (user_id) do nothing;
+end $$;
+
+grant execute on function public.list_accounts_for_owner() to authenticated;
+grant execute on function public.promote_account_to_owner(uuid) to authenticated;
 
 -- Limit account creation before the auth row is inserted.
 create or replace function public.enforce_account_limit() returns trigger

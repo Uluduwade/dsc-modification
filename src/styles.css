@@ -35,6 +35,8 @@ h4{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;f
 .cart-btn{display:flex;align-items:center;gap:.6rem;background:var(--red);color:#fff;border:0;padding:.55rem 1.1rem;font:700 1rem 'Barlow',sans-serif;cursor:pointer;transform:skewX(-10deg)}
 .cart-btn:hover{background:var(--red-hot)}
 .cart-count{background:#000;border-radius:99px;min-width:1.6rem;padding:0 .4rem;text-align:center;font-size:.9rem}
+.account-btn{background:transparent;color:var(--silver);border:1px solid var(--line);padding:.45rem .75rem;font:600 .9rem 'Barlow',sans-serif;cursor:pointer}
+.account-btn:hover{border-color:var(--red);color:#fff}
 @media(max-width:760px){.bar{flex-wrap:wrap;height:auto;padding:.7rem 0;gap:.6rem 1rem}.site-header nav{order:3;width:100%;margin:0;justify-content:space-between}.cart-btn{margin-left:auto}.brand span{font-size:1.35rem}}
 
 /* buttons */
@@ -204,3 +206,4 @@ td img,.thumb{width:60px;height:45px;object-fit:cover;background:var(--steel);di
 .sm-btn:hover{border-color:var(--silver)}.sm-btn.del{color:#ff8b92}.sm-btn.del:hover{border-color:#ff8b92}
 .toast{position:fixed;bottom:1.3rem;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:.6rem 1.3rem;font-weight:700;z-index:50}
 .category-panel{margin-bottom:2rem}.category-form{align-items:center;flex-wrap:wrap}.category-form input{flex:1;min-width:180px}.category-list{margin-top:1rem}.category-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.owner-panel{margin-top:2rem}.account-list{margin-top:1rem}.account-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-top:1px solid var(--line)}

@@ -102,6 +102,8 @@ function Dashboard({ session, onOut }) {
 
       <CategoryManager categories={categories} onChanged={load} onMessage={say} />
 
+      <OwnerManager />
+
       {items.length === 0 ? <p className="muted">No products yet. Select Add product to create the first one.</p> : (
         <div className="table-wrap">
           <table>
@@ -127,6 +129,32 @@ function Dashboard({ session, onOut }) {
       {toast && <div className="toast">{toast}</div>}
     </>
   );
+}
+
+function OwnerManager() {
+  const [accounts, setAccounts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    setLoading(true); setErr('');
+    try { setAccounts(await auth.listAccounts()); } catch (e) { setErr(e.message); } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const promote = async account => {
+    if (!confirm(`Give owner access to ${account.email}?`)) return;
+    try { await auth.promoteAccount(account.user_id); await load(); } catch (e) { setErr(e.message); }
+  };
+  return <div className="panel owner-panel">
+    <h2 className="page-title sm">Manage owner access</h2>
+    <p className="muted small-note">Promoted owners can manage products, categories, and other owner accounts.</p>
+    {err && <p className="err" role="alert">{err}</p>}
+    {loading ? <p className="muted">Loading accounts...</p> : <div className="account-list">
+      {accounts.map(account => <div className="account-row" key={account.user_id}>
+        <span>{account.email}</span>
+        {account.is_owner ? <span className="pill in">Owner</span> : <button className="sm-btn" onClick={() => promote(account)}>Promote to owner</button>}
+      </div>)}
+    </div>}
+  </div>;
 }
 
 function CategoryManager({ categories, onChanged, onMessage }) {

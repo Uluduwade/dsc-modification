@@ -60,6 +60,10 @@ function clearLoginFailures(email) {
   writeLoginSecurity(all);
 }
 
+function notifyAuthChange() {
+  window.dispatchEvent(new Event('dsc-auth-change'));
+}
+
 function lockoutMessage(lock) {
   const minutes = Math.max(1, Math.ceil((lock.lockedUntil - Date.now()) / 60000));
   return `Too many failed login attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`;
@@ -156,15 +160,15 @@ export const auth = {
     if (!hasSupabase) return localStorage.getItem('dsc_demo_admin') ? { email: 'demo@owner', owner: true } : null;
     const { data } = await supabase.auth.getSession();
     if (!data.session) return null;
-    const { data: row } = await supabase.from('owners').select('user_id').maybeSingle();
-    return { email: data.session.user.email, owner: Boolean(row) };
+    const { data: row } = await supabase.from('owners').select('user_id').eq('user_id', data.session.user.id).maybeSingle();
+    return { userId: data.session.user.id, email: data.session.user.email, owner: Boolean(row) };
   },
   async signIn(email, password) {
     const lock = loginLock(email);
     if (lock) throw new Error(lockoutMessage(lock));
     if (hasSupabase) {
       const { data, error } = await supabase.rpc('check_login_allowed', { p_email: loginKey(email) });
-      if (error) throw new Error('Login security is not configured. Run the latest supabase.sql migration.');
+      if (error) throw new Error(`Login security check failed: ${error.message}`);
       if (!data?.allowed) throw new Error(lockoutMessage({ lockedUntil: new Date(data.locked_until).getTime() }));
     }
     if (!hasSupabase) {
@@ -174,12 +178,13 @@ export const auth = {
         throw new Error(`Wrong email or password. ${MAX_LOGIN_FAILURES + 1 - result.failures} attempt${MAX_LOGIN_FAILURES + 1 - result.failures === 1 ? '' : 's'} remaining.`);
       }
       clearLoginFailures(email);
+      notifyAuthChange();
       return localStorage.setItem('dsc_demo_admin', '1');
     }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       const { data: failure, error: failureError } = await supabase.rpc('record_login_failure', { p_email: loginKey(email) });
-      if (failureError) throw new Error('Login security is not configured. Run the latest supabase.sql migration.');
+      if (failureError) throw new Error(`Login security update failed: ${failureError.message}`);
       const result = recordLoginFailure(email);
       if (failure?.locked_until || result.lockedUntil) {
         throw new Error(lockoutMessage({ lockedUntil: failure?.locked_until ? new Date(failure.locked_until).getTime() : result.lockedUntil }));
@@ -189,6 +194,7 @@ export const auth = {
     }
     await supabase.rpc('clear_login_failures');
     clearLoginFailures(email);
+    notifyAuthChange();
   },
   async signUp(email, password) {
     if (!hasSupabase) return localStorage.setItem('dsc_demo_admin', '1');
@@ -201,5 +207,20 @@ export const auth = {
     if (data.user && !data.session) return { needsConfirmation: true };
     return { needsConfirmation: false };
   },
-  async signOut() { hasSupabase ? await supabase.auth.signOut() : localStorage.removeItem('dsc_demo_admin'); }
+  async listAccounts() {
+    if (!hasSupabase) return [{ user_id: 'demo', email: 'demo@owner', is_owner: true }];
+    const { data, error } = await supabase.rpc('list_accounts_for_owner');
+    if (error) throw new Error(error.message);
+    return data;
+  },
+  async promoteAccount(userId) {
+    if (!hasSupabase) return;
+    const { error } = await supabase.rpc('promote_account_to_owner', { p_user_id: userId });
+    if (error) throw new Error(error.message);
+  },
+  async signOut() {
+    if (hasSupabase) await supabase.auth.signOut();
+    else localStorage.removeItem('dsc_demo_admin');
+    notifyAuthChange();
+  }
 };
