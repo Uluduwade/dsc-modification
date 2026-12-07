@@ -1,0 +1,180 @@
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap");
+
+.neon-bike {
+  --red: #e10600;
+  --red-hot: #ff4a3d;
+  --red-deep: #6b0300;
+  --ink: #07070a;
+  --steel: #8b8b97;
+  --amber: #ffb020;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 3;
+  color: #f6eeee;
+  font-family: "Chakra Petch", ui-monospace, system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 62%, rgba(225, 6, 0, 0.22), transparent 70%),
+    linear-gradient(#0d0608, var(--ink) 55%);
+  border: 1px solid rgba(255, 74, 61, 0.28);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+}
+@media (min-width: 720px) {
+  .neon-bike { aspect-ratio: 16 / 10; }
+}
+
+/* ---------- backdrop ---------- */
+.nb-aura {
+  position: absolute; inset: 20% 10% 10%; z-index: -3;
+  background: radial-gradient(closest-side, rgba(225, 6, 0, 0.35), transparent);
+  filter: blur(30px);
+  animation: nb-pulse 3.2s ease-in-out infinite;
+}
+.is-redline .nb-aura { background: radial-gradient(closest-side, rgba(255, 176, 32, 0.4), transparent); }
+.nb-rake {
+  position: absolute; inset: 0; z-index: -3;
+  background: repeating-linear-gradient(-14deg, rgba(225, 6, 0, 0.1) 0 2px, transparent 2px 24px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+}
+.nb-number {
+  position: absolute; left: 50%; top: 4%; z-index: -2;
+  transform: translateX(calc(-50% + var(--px) * -26px));
+  font-weight: 700; font-size: clamp(120px, 34vw, 340px); line-height: 1;
+  color: transparent; -webkit-text-stroke: 2px rgba(255, 74, 61, 0.28);
+  transition: transform 0.3s ease-out; user-select: none;
+}
+.nb-floor {
+  position: absolute; z-index: -2; left: -60%; right: -60%; bottom: -6%; height: 52%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 74, 61, 0.6) 0 1px, transparent 1px 70px),
+    repeating-linear-gradient(0deg, rgba(255, 74, 61, 0.6) 0 1px, transparent 1px 50px);
+  transform: perspective(420px) rotateX(64deg);
+  transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  animation: nb-floor 0.9s linear infinite;
+}
+.nb-streak {
+  position: absolute; left: 100%; z-index: -1; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 110, 90, 0.9));
+  border-radius: 2px;
+  animation: nb-streak 1.2s linear infinite;
+}
+
+/* ---------- bike ---------- */
+.nb-stage {
+  position: absolute; inset: 8% 4% 20%;
+  display: grid; place-items: center;
+  transform: translate3d(calc(var(--px) * 16px), calc(var(--py) * 8px), 0);
+  transition: transform 0.3s ease-out;
+}
+.nb-svg { width: 100%; height: 100%; overflow: visible; animation: nb-bob 2.6s ease-in-out infinite; }
+.nb-chassis { animation: nb-shake 0.16s steps(2) infinite alternate; }
+
+.st-hot { stop-color: var(--red-hot); }
+.st-red { stop-color: var(--red); }
+.st-deep { stop-color: var(--red-deep); }
+
+.nb-ground { fill: var(--red); opacity: 0.5; }
+.nb-beam { animation: nb-flicker 2.4s ease-in-out infinite; }
+.nb-tire { fill: #07070a; stroke: #2a2a33; stroke-width: 9; }
+.nb-tread { stroke: #3d3d48; stroke-width: 2; stroke-dasharray: 2 7; }
+.nb-rim { stroke: var(--steel); stroke-width: 3; }
+.nb-spoke { stroke: #d6d6de; stroke-width: 4; stroke-linecap: round; }
+.nb-disc { stroke: var(--red); stroke-width: 3; stroke-dasharray: 4 6; }
+.nb-hub { fill: #e9e9ef; }
+.nb-wheel { animation: nb-spin 0.5s linear infinite; }
+
+.nb-exhaust { stroke: #3a3a44; stroke-width: 14; stroke-linecap: round; }
+.nb-exhaust-tip { stroke: var(--red-hot); stroke-width: 8; stroke-linecap: round; }
+.nb-arm { stroke: var(--steel); stroke-width: 10; stroke-linecap: round; }
+.nb-shock { stroke: var(--red); stroke-width: 6; stroke-linecap: round; }
+.nb-engine { fill: #14141a; stroke: #565662; stroke-width: 3; stroke-linejoin: round; }
+.nb-fins { stroke: var(--red); stroke-width: 2; opacity: 0.8; }
+.nb-fork { stroke: #c9c9d2; stroke-width: 9; stroke-linecap: round; }
+.nb-fork-thin { stroke: #6a6a76; stroke-width: 4; stroke-linecap: round; }
+.nb-bar { stroke: #d6d6de; stroke-width: 6; stroke-linecap: round; }
+.nb-seat { fill: #0c0c10; stroke: #5a5a66; stroke-width: 2; }
+.nb-body { fill: url(#nbBody); stroke: #ff6a5e; stroke-width: 3; stroke-linejoin: round; }
+.nb-spine { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.85; }
+.nb-stripe { stroke: rgba(7, 7, 10, 0.55); stroke-width: 5; stroke-linecap: round; }
+.nb-screen { fill: rgba(255, 190, 180, 0.2); stroke: #ffb3aa; stroke-width: 2; stroke-linejoin: round; }
+.nb-lamp { fill: #fff6f0; }
+.nb-tail { stroke: var(--red-hot); stroke-width: 6; stroke-linecap: round; animation: nb-flicker 1.2s ease-in-out infinite; }
+
+/* ---------- chrome ---------- */
+.nb-chip {
+  position: absolute; top: 5%; left: 4%;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; font-weight: 700; font-size: 12px; letter-spacing: 0.14em;
+  background: rgba(7, 7, 10, 0.65); border-left: 3px solid var(--red);
+  backdrop-filter: blur(6px);
+}
+.nb-chip b { color: var(--red-hot); }
+.nb-chip i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--red-hot);
+  box-shadow: 0 0 10px var(--red-hot); animation: nb-pulse 1.2s ease-in-out infinite;
+}
+
+.nb-sectors {
+  position: absolute; top: 5%; right: 6%; display: none; gap: 6px; flex-direction: column; width: 110px;
+}
+@media (min-width: 720px) { .nb-sectors { display: flex; } }
+.nb-sector { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--steel); }
+.nb-sector em {
+  flex: 1; height: 4px; background: rgba(255, 255, 255, 0.1); position: relative; overflow: hidden;
+}
+.nb-sector em::after {
+  content: ""; position: absolute; inset: 0; background: var(--red-hot);
+  box-shadow: 0 0 8px var(--red-hot); transform-origin: left; transform: scaleX(0);
+  animation: nb-sector 6s linear infinite; animation-delay: calc(var(--i) * 1.6s);
+}
+
+.nb-hud {
+  position: absolute; right: 3%; bottom: 4%;
+  width: clamp(130px, 27%, 220px); aspect-ratio: 1;
+  background: rgba(7, 7, 10, 0.72); backdrop-filter: blur(8px);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.nb-hud svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nb-track, .nb-redzone, .nb-fill { fill: none; stroke-linecap: butt; }
+.nb-track { stroke: rgba(255, 255, 255, 0.1); stroke-width: 6; }
+.nb-redzone { stroke: var(--amber); stroke-width: 6; opacity: 0.45; }
+.nb-fill { stroke: var(--red-hot); stroke-width: 6; filter: drop-shadow(0 0 5px var(--red)); transition: stroke-dashoffset 0.09s linear; }
+.is-redline .nb-fill { stroke: var(--amber); filter: drop-shadow(0 0 6px var(--amber)); }
+.nb-tick { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.5; }
+.nb-tick.hot { stroke: var(--amber); }
+.nb-needle { transform-origin: 80px 80px; transition: transform 0.09s linear; }
+.nb-needle line { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--red-hot)); }
+.nb-pivot { fill: var(--red); }
+.nb-read {
+  position: absolute; left: 0; right: 0; top: 52%;
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+}
+.nb-read strong { font-size: clamp(26px, 5.2vw, 44px); font-variant-numeric: tabular-nums; }
+.nb-read small { font-size: 10px; color: var(--steel); margin-top: 2px; }
+.nb-gear { margin-top: 6px; padding: 2px 8px; font-size: 11px; background: var(--red); }
+.nb-gear b { margin-left: 2px; }
+.is-redline .nb-gear { background: var(--amber); color: #1a1000; }
+
+/* ---------- motion ---------- */
+@keyframes nb-spin { to { transform: rotate(360deg); } }
+@keyframes nb-floor { to { background-position: 0 0, 0 50px; } }
+@keyframes nb-streak { to { transform: translateX(-1500px); } }
+@keyframes nb-bob { 50% { transform: translateY(-4px) rotate(-0.4deg); } }
+@keyframes nb-shake { to { transform: translateY(-1.5px); } }
+@keyframes nb-pulse { 50% { opacity: 0.55; } }
+@keyframes nb-flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.65; } 55% { opacity: 0.95; } }
+@keyframes nb-sector { 0% { transform: scaleX(0); } 25%, 100% { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-bike *, .neon-bike *::after { animation: none !important; transition: none !important; }
+  .nb-sector em::after { transform: scaleX(1); }
+}
