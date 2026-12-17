@@ -50,7 +50,7 @@ drop policy if exists "anyone reads categories" on categories;
 drop policy if exists "owner inserts categories" on categories;
 drop policy if exists "owner updates categories" on categories;
 drop policy if exists "owner deletes categories" on categories;
-drop policy if exists "anyone reads images" on storage.objects;
+drop policy if exists "anyone views images" on storage.objects;
 drop policy if exists "owner uploads images" on storage.objects;
 drop policy if exists "owner updates images" on storage.objects;
 drop policy if exists "owner deletes images" on storage.objects;
