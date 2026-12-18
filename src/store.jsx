@@ -48,14 +48,19 @@ export function StoreProvider({ children }) {
   const setQty = (id, q) => setCart(c => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 99); return n; });
   const lines = Object.entries(cart).map(([id, qty]) => ({ p: products.find(x => String(x.id) === id), qty })).filter(l => l.p);
   const count = lines.reduce((s, l) => s + l.qty, 0);
-  const total = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
+  const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
+  const delivery = lines.length ? 450 : 0;
+  const total = subtotal + delivery;
 
-  const checkout = (name, notes) => {
+  const checkout = ({ name, address, city, phone1, phone2, notes }) => {
     const text = ['Hello DSC Modification, I would like to order:', '',
       ...lines.map((l, i) => `${i + 1}. ${l.p.name} x${l.qty} - ${money(l.p.price * l.qty)}`),
-      '', `Total: ${money(total)}`, '', `Name: ${name || '-'}`, `Delivery address / notes: ${notes || '-'}`].join('\n');
+      '', `Subtotal: ${money(subtotal)}`, `Delivery: ${money(delivery)}`, `Total: ${money(total)}`, '',
+      `Name: ${name.trim()}`, `Address: ${address.trim()}`, `City: ${city.trim()}`,
+      `Phone No. 1: ${phone1.trim()}`, `Phone No. 2: ${phone2.trim() || '-'}`,
+      `Notes: ${notes.trim() || '-'}`].join('\n');
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
 
-  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, total, add, setQty, open, setOpen, checkout, session, refreshSession }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, subtotal, delivery, total, add, setQty, open, setOpen, checkout }}>{children}</Ctx.Provider>;
 }
