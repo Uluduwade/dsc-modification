@@ -34,12 +34,13 @@ export default function ProductDetail() {
   return (
     <section className="block product-detail-section">
       <div className="wrap">
-        <Link className="product-back" to="/shop">← Back to shop</Link>
+        <Link className="product-back" to="/shop"><span aria-hidden="true">←</span> Back to shop</Link>
         <article className="product-detail">
           <div className="product-detail-media">
           <div className="product-detail-image">
             {activeImage ? <img src={activeImage} alt={product.name} /> : <Icon name={product.category} size={96} />}
             {!product.in_stock && <span className="badge">Out of stock</span>}
+            <span className="product-media-label" aria-hidden="true">DSC / PERFORMANCE PARTS</span>
           </div>
           {images.length > 1 && <div className="product-gallery" aria-label="Product photos">
             {images.map((image, index) => <button type="button" className={'product-gallery-thumb' + (activeImage === image ? ' active' : '')} key={image} onClick={() => setSelectedImage(image)} aria-label={`View photo ${index + 1}`} aria-pressed={activeImage === image}>
@@ -50,11 +51,11 @@ export default function ProductDetail() {
           <div className="product-detail-info">
             <span className="eyebrow">{product.category}</span>
             <h1>{product.name}</h1>
-            <p className="product-detail-price">{money(product.price)}</p>
             <div className="product-stock">
               <span className={product.in_stock ? 'stock-dot' : 'stock-dot unavailable'} />
               {product.in_stock ? 'Available now' : 'Currently unavailable'}
             </div>
+            <div className="product-price-block"><span>Price</span><p className="product-detail-price">{money(product.price)}</p></div>
             <div className="product-description">
               <h2>Details</h2>
               <p>{product.description || 'Contact us for more information about this product.'}</p>
@@ -62,7 +63,7 @@ export default function ProductDetail() {
             <button className="btn product-add" disabled={!product.in_stock} onClick={() => add(product)}>
               {product.in_stock ? 'Add to cart' : 'Unavailable'}
             </button>
-            <p className="muted product-help">Need help with fitment? <Link to="/contact">Contact our team</Link>.</p>
+            <div className="product-help"><strong>Not sure if it fits?</strong><p className="muted">Tell us your bike model and we'll help you find the right part.</p><Link to="/contact">Contact our team <span aria-hidden="true">→</span></Link></div>
           </div>
         </article>
       </div>
