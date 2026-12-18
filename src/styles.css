@@ -41,6 +41,8 @@ h4{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;f
 .cart-btn{display:flex;align-items:center;gap:.6rem;background:var(--red);color:#fff;border:0;padding:.55rem 1.1rem;font:700 1rem 'Barlow',sans-serif;cursor:pointer;transform:skewX(-10deg);transition:transform .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease)}
 .cart-btn:hover{background:var(--red-hot);transform:skewX(-10deg) translateY(-2px);box-shadow:0 8px 22px rgba(233,59,50,.3)}
 .cart-count{background:#000;border-radius:99px;min-width:1.6rem;padding:0 .4rem;text-align:center;font-size:.9rem}
+.account-btn{background:transparent;color:var(--silver);border:1px solid var(--line);padding:.45rem .75rem;font:600 .9rem 'Barlow',sans-serif;cursor:pointer}
+.account-btn:hover{border-color:var(--red);color:#fff}
 @media(max-width:760px){.bar{flex-wrap:wrap;height:auto;padding:.7rem 0;gap:.6rem 1rem}.site-header nav{order:3;width:100%;margin:0;justify-content:space-between}.cart-btn{margin-left:auto}.brand span{font-size:1.35rem}}
 
 /* buttons */
