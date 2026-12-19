@@ -10,7 +10,7 @@ export default function About() {
           <p className="muted body">Not sure what fits your bike? Message us before you order and we'll help you pick.</p>
           <Link className="btn" to="/contact">Contact us</Link>
         </div>
-        <div className="hero-art small"><span className="slab" /><img src="/logo.png" alt="DSC Modification logo" /></div>
+        <div className="hero-art small"><span className="slab" /><img src="/logo.webp" alt="DSC Modification logo" /></div>
       </div>
     </section>
   );

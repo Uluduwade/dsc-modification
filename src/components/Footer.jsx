@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="wrap foot-grid">
         <div>
-          <div className="brand"><img src="/logo.png" alt="" /><span>DSC Modification</span></div>
+          <div className="brand"><img src="/logo.webp" alt="" /><span>DSC Modification</span></div>
           <p className="muted">Bike modification parts. Order on WhatsApp.</p>
         </div>
         <div>

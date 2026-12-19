@@ -7,7 +7,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="wrap bar">
-        <Link to="/" className="brand"><img src="/logo.png" alt="" /><span>DSC Modification</span></Link>
+        <Link to="/" className="brand"><img src="/logo.webp" alt="" /><span>DSC Modification</span></Link>
         <nav aria-label="Main">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/shop">Shop</NavLink>

@@ -4,6 +4,7 @@ import { CATEGORIES, PHONE, WA } from '../lib/data';
 import { useStore } from '../store.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Icon from '../components/Icon.jsx';
+import NeonBike from '../components/NeonBike.jsx';
 import './home.css';
 
 const ticker = ['Exhausts', 'Brakes', 'Suspension', 'Grips & Controls', 'Order on WhatsApp'];
@@ -121,53 +122,6 @@ function Tile({ c, i, onGo }) {
   );
 }
 
-/* Hero artwork: a spinning drilled brake disc, red caliper and a rotating text ring */
-const polar = (r, a, c = 240) => [c + r * Math.cos((a * Math.PI) / 180), c + r * Math.sin((a * Math.PI) / 180)];
-
-function Rotor() {
-  const holesA = Array.from({ length: 24 }, (_, i) => polar(150, i * 15));
-  const holesB = Array.from({ length: 24 }, (_, i) => polar(169, i * 15 + 7.5));
-  const bolts = Array.from({ length: 5 }, (_, i) => polar(62, i * 72 - 90));
-  const [x0, y0] = polar(152, -38);
-  const [x1, y1] = polar(152, 38);
-  return (
-    <div className="rotor" aria-hidden="true">
-      <svg viewBox="0 0 480 480">
-        <defs>
-          <radialGradient id="rtDisc" cx="50%" cy="50%" r="50%">
-            <stop offset=".6" stopColor="#4a505b" />
-            <stop offset=".86" stopColor="#d9dde3" />
-            <stop offset="1" stopColor="#7b818c" />
-          </radialGradient>
-          <linearGradient id="rtCal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ff6b5f" />
-            <stop offset="1" stopColor="#a8221b" />
-          </linearGradient>
-          <path id="rtRing" d="M18 240a222 222 0 1 1 444 0a222 222 0 1 1 -444 0" />
-        </defs>
-        <g className="rotor-text">
-          <text><textPath href="#rtRing" textLength="1390" lengthAdjust="spacing">PERFORMANCE PARTS / COLOMBO / EXHAUSTS / BRAKES / SUSPENSION / GRIPS / </textPath></text>
-        </g>
-        <g className="rotor-disc">
-          <circle cx="240" cy="240" r="186" fill="url(#rtDisc)" stroke="#fff" strokeOpacity=".25" strokeWidth="2" />
-          <circle cx="240" cy="240" r="124" fill="#20242c" stroke="#e93b32" strokeWidth="4" />
-          {holesA.map(([x, y], i) => <circle key={`a${i}`} cx={x} cy={y} r="7" className="hole" />)}
-          {holesB.map(([x, y], i) => <circle key={`b${i}`} cx={x} cy={y} r="5" className="hole" />)}
-          <circle cx="240" cy="240" r="96" fill="#14171d" stroke="#fff" strokeOpacity=".18" strokeWidth="2" />
-          {bolts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="11" fill="#d9dde3" stroke="#14171d" strokeWidth="3" />)}
-          <circle cx="240" cy="240" r="30" fill="#d9dde3" />
-          <circle cx="240" cy="240" r="13" fill="#14171d" />
-        </g>
-        <path d={`M${x0} ${y0}A152 152 0 0 1 ${x1} ${y1}`} stroke="url(#rtCal)" strokeWidth="56" strokeLinecap="round" fill="none" />
-        <path d={`M${x0} ${y0}A152 152 0 0 1 ${x1} ${y1}`} stroke="#14171d" strokeOpacity=".7" strokeWidth="3" fill="none" />
-      </svg>
-      <span className="fchip fc1">Brakes</span>
-      <span className="fchip fc2">Exhausts</span>
-      <span className="fchip fc3">Suspension</span>
-    </div>
-  );
-}
-
 /* ---------- page ---------- */
 
 export default function Home() {
@@ -179,10 +133,11 @@ export default function Home() {
   return (
     <div className="home-page home-v2">
       <section className="hx">
+        <div className="hx-art" aria-hidden="true"><NeonBike /></div>
         <div className="wrap hx-grid">
           <div>
             <Reveal><p className="eyebrow"><span /> PERFORMANCE PARTS / COLOMBO</p></Reveal>
-            <h1 aria-label="Upgrade your ride."><SplitLines lines={['Upgrade', 'your ride.']} /></h1>
+            <h1 aria-label="Your ride. Your rules."><SplitLines lines={['Your ride.', 'Your rules.']} /></h1>
             <Reveal blur delay={500}>
               <p className="lead">Exhausts, brakes, suspension and grips for riders who want more from their bike. Choose your parts, send the order on WhatsApp, and we confirm it with you directly.</p>
             </Reveal>
@@ -200,7 +155,6 @@ export default function Home() {
               </div>
             </Reveal>
           </div>
-          <Reveal delay={300} className="hx-art"><Rotor /></Reveal>
         </div>
       </section>
 
