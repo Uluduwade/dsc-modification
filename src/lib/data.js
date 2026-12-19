@@ -11,6 +11,17 @@ export const CATEGORIES = [
 ];
 export const money = n => 'LKR ' + Number(n).toLocaleString('en-LK');
 
+export function productSlug(name) {
+  return String(name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product';
+}
+
+export function productPath(product, products) {
+  const slug = productSlug(product.name);
+  const duplicates = products.filter(p => productSlug(p.name) === slug);
+  const uniqueSlug = duplicates.length > 1 ? `${slug}-${product.id}` : slug;
+  return `/product/${encodeURIComponent(uniqueSlug)}`;
+}
+
 const LOGIN_SECURITY_KEY = 'dsc_login_security';
 const MAX_LOGIN_FAILURES = 6;
 const LOCKOUT_MS = 15 * 60 * 1000;
@@ -94,7 +105,7 @@ export async function listProducts() {
   if (!hasSupabase) return demoGet();
   const { data, error } = await supabase.from('products').select('*').order('id', { ascending: false });
   if (error) throw error;
-  return data;
+  return data.map(normalizeProductImages);
 }
 export async function listCategories() {
   if (!hasSupabase) return demoCategories();
@@ -130,9 +141,17 @@ async function uploadImage(file) {
   if (error) throw error;
   return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
 }
-export async function saveProduct(p, file) {
-  const image_url = file ? await uploadImage(file) : p.image_url || '';
-  const row = { name: p.name.trim(), category: p.category, price: Number(p.price), description: (p.description || '').trim(), in_stock: p.in_stock, image_url };
+function normalizeProductImages(product) {
+  const image_urls = Array.isArray(product.image_urls) && product.image_urls.length
+    ? product.image_urls
+    : (product.image_url ? [product.image_url] : []);
+  return { ...product, image_urls, image_url: product.image_url || image_urls[0] || '' };
+}
+export async function saveProduct(p, files = []) {
+  const currentImages = (p.image_urls?.length ? p.image_urls : (p.image_url ? [p.image_url] : []));
+  const image_urls = [...currentImages, ...await Promise.all(Array.from(files).map(uploadImage))];
+  const image_url = image_urls[0] || '';
+  const row = { name: p.name.trim(), category: p.category, price: Number(p.price), description: (p.description || '').trim(), in_stock: p.in_stock, image_url, image_urls };
   if (!hasSupabase) {
     const all = demoGet();
     demoSet(p.id ? all.map(x => (x.id === p.id ? { ...x, ...row } : x)) : [{ ...row, id: Date.now() }, ...all]);
@@ -151,7 +170,12 @@ export async function removeProduct(p) {
   const { error } = await supabase.from('products').delete().eq('id', p.id);
   if (error) throw error;
   const marker = '/product-images/';
-  if (p.image_url && p.image_url.includes(marker)) await supabase.storage.from('product-images').remove([decodeURIComponent(p.image_url.split(marker)[1])]);
+  const images = p.image_urls?.length ? p.image_urls : (p.image_url ? [p.image_url] : []);
+  const paths = images.filter(url => url.includes(marker)).map(url => decodeURIComponent(url.split(marker)[1]));
+  if (paths.length) {
+    const { error: storageError } = await supabase.storage.from('product-images').remove(paths);
+    if (storageError) throw storageError;
+  }
 }
 
 // ---------- owner auth ----------

@@ -3,7 +3,7 @@ import { auth, CATEGORIES, listCategories, listProducts, money, removeCategory, 
 import { hasSupabase } from '../lib/supabase';
 import { useStore } from '../store.jsx';
 
-const blank = { name: '', category: 'Exhausts', price: '', description: '', in_stock: true, image_url: '' };
+const blank = { name: '', category: 'Exhausts', price: '', description: '', in_stock: true, image_url: '', image_urls: [] };
 
 export default function Admin() {
   const [session, setSession] = useState(undefined);
@@ -111,7 +111,7 @@ function Dashboard({ session, onOut }) {
             <tbody>
               {items.map(p => (
                 <tr key={p.id}>
-                  <td>{p.image_url ? <img src={p.image_url} alt="" /> : <div className="thumb" />}</td>
+                  <td>{(p.image_urls?.[0] || p.image_url) ? <img src={p.image_urls?.[0] || p.image_url} alt="" /> : <div className="thumb" />}</td>
                   <td><strong>{p.name}</strong><span className="muted block">{p.category}</span></td>
                   <td>{money(p.price)}</td>
                   <td><span className={'pill ' + (p.in_stock ? 'in' : 'out')}>{p.in_stock ? 'In stock' : 'Out of stock'}</span></td>
@@ -180,13 +180,17 @@ function CategoryManager({ categories, onChanged, onMessage }) {
 
 function ProductForm({ initial, categories, onCancel, onSaved }) {
   const [f, setF] = useState(initial);
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setF(s => ({ ...s, [k]: v }));
+  const removeImage = url => setF(s => {
+    const image_urls = (s.image_urls?.length ? s.image_urls : (s.image_url ? [s.image_url] : [])).filter(image => image !== url);
+    return { ...s, image_urls, image_url: image_urls[0] || '' };
+  });
   const submit = async e => {
     e.preventDefault(); setErr(''); setBusy(true);
-    try { await saveProduct(f, file); onSaved(); } catch (x) { setErr(x.message || 'Could not save.'); setBusy(false); }
+    try { await saveProduct(f, files); onSaved(); } catch (x) { setErr(x.message || 'Could not save.'); setBusy(false); }
   };
   return (
     <form className="panel form" onSubmit={submit}>
@@ -198,8 +202,15 @@ function ProductForm({ initial, categories, onCancel, onSaved }) {
         <div><label htmlFor="f4">Availability</label><select id="f4" value={f.in_stock ? '1' : '0'} onChange={e => set('in_stock', e.target.value === '1')}><option value="1">In stock</option><option value="0">Out of stock</option></select></div>
       </div>
       <label htmlFor="f5">Description</label><textarea id="f5" rows="3" value={f.description || ''} onChange={e => set('description', e.target.value)} />
-      <label htmlFor="f6">{f.image_url ? 'Replace photo (optional)' : 'Photo (optional)'}</label>
-      <input id="f6" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setFile(e.target.files[0] || null)} />
+      <label htmlFor="f6">Product photos (optional)</label>
+      {(f.image_urls?.length ? f.image_urls : (f.image_url ? [f.image_url] : [])).length > 0 && <div className="product-photo-list">
+        {(f.image_urls?.length ? f.image_urls : [f.image_url]).map((url, index) => <div className="product-photo-item" key={url}>
+          <img src={url} alt={`Product photo ${index + 1}`} />
+          <button type="button" className="sm-btn del" onClick={() => removeImage(url)}>Remove</button>
+        </div>)}
+      </div>}
+      <input id="f6" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => setFiles(Array.from(e.target.files || []))} />
+      <p className="muted small-note">Select multiple photos to add a gallery. Existing photos are kept unless removed above.</p>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="row" style={{ marginTop: '1rem' }}>
         <button className="btn" disabled={busy}>{busy ? 'Saving...' : 'Save product'}</button>

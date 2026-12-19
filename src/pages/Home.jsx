@@ -194,9 +194,9 @@ export default function Home() {
             </Reveal>
             <Reveal delay={800}>
               <div className="hx-stats">
-                <div><strong><CountUp to={cats.length} /></strong><span>Part categories</span></div>
-                <div><strong><CountUp to={24} suffix="h" /></strong><span>Fast replies</span></div>
-                <div><strong><CountUp to={100} suffix="%" /></strong><span>Rider focused</span></div>
+                <div className="hx-stat"><span className="hx-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg></span><strong><CountUp to={cats.length} /></strong><span className="hx-stat-label">Part categories</span></div>
+                <div className="hx-stat"><span className="hx-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="8" /><path d="M12 7v5l3 2" /></svg></span><strong><CountUp to={24} suffix="h" /></strong><span className="hx-stat-label">Fast replies</span></div>
+                <div className="hx-stat"><span className="hx-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z" /></svg></span><strong><CountUp to={100} suffix="%" /></strong><span className="hx-stat-label">Rider focused</span></div>
               </div>
             </Reveal>
           </div>

@@ -10,6 +10,7 @@ create table if not exists products (
   in_stock boolean not null default true,
   created_at timestamptz default now()
 );
+alter table products add column if not exists image_urls text[] not null default '{}';
 create table if not exists owners (user_id uuid primary key references auth.users on delete cascade);
 create table if not exists login_attempts (
   email text primary key,
