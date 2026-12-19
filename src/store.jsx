@@ -62,9 +62,5 @@ export function StoreProvider({ children }) {
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
 
-<<<<<<< HEAD
-  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, total, add, setQty, open, setOpen, checkout, session, refreshSession }}>{children}</Ctx.Provider>;
-=======
-  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, subtotal, delivery, total, add, setQty, open, setOpen, checkout }}>{children}</Ctx.Provider>;
->>>>>>> theme-v1
+  return <Ctx.Provider value={{ products, categories, loading, refresh, cart, lines, count, subtotal, delivery, total, add, setQty, open, setOpen, checkout, session, refreshSession }}>{children}</Ctx.Provider>;
 }
