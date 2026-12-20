@@ -143,8 +143,8 @@ export default function Home() {
             </Reveal>
             <Reveal delay={650}>
               <div className="row">
-                <Magnet><Link className="btn" to="/shop">Shop parts</Link></Magnet>
-                <Magnet><a className="btn ghost" href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></Magnet>
+                <Link className="btn" to="/shop">Shop parts</Link>
+                <a className="btn ghost" href={`https://wa.me/${WA}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
               </div>
             </Reveal>
             <Reveal delay={800}>
@@ -163,23 +163,6 @@ export default function Home() {
         <Marquee items={[...ticker].reverse()} className="b2" />
       </div>
 
-      <section className="sec light">
-        <div className="wrap">
-          <Reveal className="sec-head">
-            <div>
-              <p className="eyebrow"><span /> FIND YOUR EDGE</p>
-              <h2>Shop by part</h2>
-              <p className="muted">Small upgrades. Big changes in the way your bike feels.</p>
-            </div>
-          </Reveal>
-          <div className="tiles">
-            {cats.map((c, i) => (
-              <Tile key={c.name} c={c} i={i} onGo={() => nav('/shop?cat=' + encodeURIComponent(c.name))} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="sec dark">
         <div className="wrap">
           <Reveal className="sec-head">
@@ -194,6 +177,23 @@ export default function Home() {
               {latest.map((p, i) => <Reveal key={p.id} delay={i * 90} className="stretch"><ProductCard p={p} /></Reveal>)}
             </div>
           ) : <p className="muted">New parts are coming soon.</p>}
+        </div>
+      </section>
+
+      <section className="sec light">
+        <div className="wrap">
+          <Reveal className="sec-head">
+            <div>
+              <p className="eyebrow"><span /> FIND YOUR EDGE</p>
+              <h2>Shop by part</h2>
+              <p className="muted">Small upgrades. Big changes in the way your bike feels.</p>
+            </div>
+          </Reveal>
+          <div className="tiles">
+            {cats.map((c, i) => (
+              <Tile key={c.name} c={c} i={i} onGo={() => nav('/shop?cat=' + encodeURIComponent(c.name))} />
+            ))}
+          </div>
         </div>
       </section>
 

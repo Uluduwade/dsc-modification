@@ -140,7 +140,7 @@ const TargetCursor = ({
     const frame = now => {
       raf = 0;
       const s = settingsRef.current;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
       last = now;
 
       if (target && !target.isConnected) lockOn(null);
@@ -263,9 +263,9 @@ const TargetCursor = ({
       const spinning = pointer.inside && !locked && spinSpeed > 0.0001;
       const moving =
         Math.abs(centerX.v) + Math.abs(centerY.v) + Math.abs(halfW.v) + Math.abs(halfH.v) + Math.abs(turn.v) > 0.01 ||
-        Math.abs(goalX - centerX.x) + Math.abs(goalY - centerY.x) > 0.05 ||
+        Math.abs(goalX - centerX.x) + Math.abs(goalY - centerY.x) + Math.abs(goalW - halfW.x) + Math.abs(goalH - halfH.x) > 0.05 ||
         Math.abs(lock.v) + Math.abs(press.v) + Math.abs(presence.v) > 0.001;
-      if (!resting && (spinning || moving || locked)) raf = requestAnimationFrame(frame);
+      if (!resting && (spinning || moving)) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
