@@ -197,19 +197,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sec light">
+      <section className="sec order-section">
         <div className="wrap">
-          <Reveal><h2>How ordering works</h2></Reveal>
-          <ol className="flow">
+          <Reveal className="order-heading">
+            <div><p className="eyebrow"><span /> SIMPLE FROM START TO FINISH</p><h2>Ready to upgrade?</h2></div>
+            <p>Three simple steps from finding your parts to getting your order confirmed.</p>
+          </Reveal>
+          <ol className="order-steps">
             {[
-              ['Pick your parts', 'Browse the shop and add what you need to your cart.'],
-              ['Send on WhatsApp', 'One tap sends your full order to the shop with your name and address.'],
-              ['We confirm with you', 'We reply with availability, final price and delivery details.'],
-            ].map(([t, d], i) => (
-              <Reveal as="li" className="step" delay={i * 160} key={t}>
-                <span className="n">{i + 1}</span>
-                <h3>{t}</h3>
-                <p className="muted">{d}</p>
+              ['01', 'Pick your parts', 'Browse the shop and add your favourite upgrades to your cart.', 'cart'],
+              ['02', 'Send on WhatsApp', 'Add your delivery details and open your order in WhatsApp.', 'message'],
+              ['03', 'We confirm with you', 'We will confirm availability, final price and delivery details.', 'check'],
+            ].map(([number, title, description, icon], i) => (
+              <Reveal as="li" className="order-step" delay={i * 120} key={number}>
+                <div className="order-step-top"><span className="order-number">{number}</span><span className="order-icon" aria-hidden="true">
+                  {icon === 'cart' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2 10h10l2-7H6M9 19h.01M17 19h.01" /><circle cx="9" cy="19" r="1" /><circle cx="17" cy="19" r="1" /></svg>}
+                  {icon === 'message' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.4-4.1A8 8 0 1 1 20 11Z" /><path d="M9 11h6M9 8h6M9 14h4" /></svg>}
+                  {icon === 'check' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8" /><path d="m8 12 3 3 5-6" /></svg>}
+                </span></div>
+                <h3>{title}</h3><p>{description}</p>
               </Reveal>
             ))}
           </ol>
