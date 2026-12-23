@@ -139,7 +139,7 @@ export default function Home() {
             <Reveal><p className="eyebrow"><span /> PERFORMANCE PARTS / COLOMBO</p></Reveal>
             <h1 aria-label="Your ride. Your rules."><SplitLines lines={['Your ride.', 'Your rules.']} /></h1>
             <Reveal blur delay={500}>
-              <p className="lead">Exhausts, brakes, suspension and grips for riders who want more from their bike. Choose your parts, send the order on WhatsApp, and we confirm it with you directly.</p>
+              <p className="lead">DSC Modification supplies bike modification parts in Sri Lanka, including motorcycle exhausts, brakes, suspension and grips. Choose your parts, send the order on WhatsApp, and we confirm it with you directly.</p>
             </Reveal>
             <Reveal delay={650}>
               <div className="row">

@@ -22,7 +22,7 @@ export default function Shop() {
   return (
     <section className="block">
       <div className="wrap">
-        <h1 className="page-title">Shop</h1>
+        <h1 className="page-title">Shop bike modification parts</h1>
         <div className="chips">
           <button className={'chip' + (!cat ? ' on' : '')} onClick={() => pick('')}>All parts</button>
           {cats.map(c => <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => pick(c)}>{c}</button>)}
