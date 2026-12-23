@@ -1,0 +1,14 @@
+# DSC Modification
+
+> DSC Modification supplies motorcycle modification parts in Sri Lanka. Customers can browse parts online and order through WhatsApp.
+
+## Pages
+
+- [Home](https://www.dscmodification.com/): Overview of the shop and its motorcycle parts.
+- [Shop](https://www.dscmodification.com/shop): Browse available bike modification parts and accessories.
+- [About](https://www.dscmodification.com/about): Information about DSC Modification.
+- [Contact](https://www.dscmodification.com/contact): Ask about parts, availability, and orders.
+
+## Ordering
+
+The shop offers exhausts, brakes, suspension, grips, and other motorcycle upgrades. Orders are sent through WhatsApp; the shop confirms availability, price, and delivery details.

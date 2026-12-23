@@ -41,7 +41,7 @@ export default function CartDrawer() {
   return (
     <>
       <div className={'shade' + (open ? ' on' : '')} onClick={() => setOpen(false)} />
-      <aside className={'drawer' + (open ? ' on' : '')} aria-label="Cart" aria-hidden={!open}>
+      <aside className={'drawer' + (open ? ' on' : '')} aria-label="Cart" aria-hidden={!open} inert={open ? undefined : ''}>
         <div className="drawer-head"><div><span className="cart-kicker">YOUR SELECTION</span><h3>Your cart <span className="cart-item-count">{lines.length}</span></h3></div><button className="icon-btn cart-close" onClick={() => setOpen(false)} aria-label="Close cart">×</button></div>
         <div className="drawer-items">
           {lines.length === 0 && <div className="cart-empty"><span className="cart-empty-icon"><Icon name="Other" size={40} /></span><h3>Your cart is empty</h3><p className="muted">Find the right parts for your next upgrade.</p><Link className="btn" to="/shop" onClick={() => setOpen(false)}>Explore the shop <span aria-hidden="true">→</span></Link></div>}
