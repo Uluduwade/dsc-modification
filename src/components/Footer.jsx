@@ -19,7 +19,7 @@ export default function Footer() {
           <a href="tel:+94724233665">Call {PHONE}</a>
         </div>
       </div>
-      <div className="wrap legal"><span>© {new Date().getFullYear()} DSC Modification</span><Link to="/admin">Owner login</Link></div>
+      <div className="wrap legal"><span>© {new Date().getFullYear()} DSC Modification</span></div>
     </footer>
   );
 }
