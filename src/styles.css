@@ -320,6 +320,8 @@ td img,.thumb{width:60px;height:45px;object-fit:cover;background:var(--steel);di
 .cart-product-image img{width:100%;height:100%;object-fit:cover}
 .cart-product-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.2rem}
 .cart-product-info strong{line-height:1.25;overflow-wrap:anywhere}
+.cart-download-photo{padding:0;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
+.cart-photo-error{padding:0 1rem;color:#d33;font-size:.85rem}
 .cart-product-category{color:var(--red-hot);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .cart-product-price{font-size:.87rem;font-weight:700}.cart-product-price .muted{font-weight:400}
 .cart-product-controls{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;margin-top:.45rem}

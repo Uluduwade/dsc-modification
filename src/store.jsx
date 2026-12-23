@@ -54,15 +54,7 @@ export function StoreProvider({ children }) {
 
   const checkout = ({ name, address, city, phone1, phone2, notes }) => {
     const text = ['Hello DSC Modification, I would like to order:', '',
-      ...lines.map((l, i) => {
-        const image = l.p.image_urls?.[0] || l.p.image_url;
-        let photo = '';
-        try {
-          const url = new URL(image);
-          if (url.protocol === 'https:' || url.protocol === 'http:') photo = `\nPhoto: ${url.href}`;
-        } catch { /* Local-only images cannot be opened by the shop. */ }
-        return `${i + 1}. ${l.p.name} x${l.qty} - ${money(l.p.price * l.qty)}${photo}`;
-      }),
+      ...lines.map((l, i) => `${i + 1}. ${l.p.name} x${l.qty} - ${money(l.p.price * l.qty)}`),
       '', `Subtotal: ${money(subtotal)}`, `Delivery: ${money(delivery)}`, `Total: ${money(total)}`, '',
       `Name: ${name.trim()}`, `Address: ${address.trim()}`, `City: ${city.trim()}`,
       `Phone No. 1: ${phone1.trim()}`, `Phone No. 2: ${phone2.trim() || '-'}`,

@@ -12,6 +12,27 @@ export default function CartDrawer() {
   const [phone1, setPhone1] = useState('');
   const [phone2, setPhone2] = useState('');
   const [notes, setNotes] = useState('');
+  const [photoError, setPhotoError] = useState('');
+  const downloadPhoto = async p => {
+    const image = p.image_url || p.image_urls?.[0];
+    setPhotoError('');
+    try {
+      const response = await fetch(image);
+      if (!response.ok) throw new Error('Photo could not be downloaded');
+      const blob = await response.blob();
+      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' })[blob.type] || 'jpg';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${p.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'product'}-${p.id}.${extension}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setPhotoError(`Could not download the photo for ${p.name}. Please try again.`);
+    }
+  };
   useEffect(() => {
     const esc = e => e.key === 'Escape' && setOpen(false);
     document.addEventListener('keydown', esc);
@@ -31,6 +52,7 @@ export default function CartDrawer() {
                 <span className="cart-product-category">{p.category}</span>
                 <strong>{p.name}</strong>
                 <span className="cart-product-price">{money(p.price)} <span className="muted">/ item</span></span>
+                {(p.image_url || p.image_urls?.[0]) && <button className="cart-download-photo" type="button" onClick={() => downloadPhoto(p)}>Download photo</button>}
                 <div className="cart-product-controls">
                   <div className="qty">
                     <button onClick={() => setQty(p.id, qty - 1)} aria-label={`Decrease quantity of ${p.name}`}>−</button>
@@ -44,6 +66,7 @@ export default function CartDrawer() {
             </div>
           ))}
         </div>
+        {photoError && <p className="cart-photo-error" role="alert">{photoError}</p>}
         {lines.length > 0 && (
           <form className="drawer-foot" onSubmit={e => { e.preventDefault(); checkout({ name, address, city, phone1, phone2, notes }); }}>
             <div className="cart-summary"><h4>Order summary</h4><div className="cart-summary-row"><span>Subtotal</span><span>{money(subtotal)}</span></div>
@@ -57,7 +80,7 @@ export default function CartDrawer() {
             <label htmlFor="cp2">Phone No. 2 <span className="muted">(optional)</span></label><input id="cp2" type="tel" value={phone2} onChange={e => setPhone2(e.target.value)} />
             <label htmlFor="cnotes">Delivery notes <span className="muted">(optional)</span></label><textarea id="cnotes" rows="2" value={notes} onChange={e => setNotes(e.target.value)} />
             <button className="btn wa full" type="submit">Order on WhatsApp</button>
-            <p className="muted small-note">Your order opens in WhatsApp. Payment and delivery are confirmed with the shop there.</p>
+            <p className="muted small-note">Download each product photo above, then attach it to your order in WhatsApp. Payment and delivery are confirmed with the shop there.</p>
           </form>
         )}
       </aside>
